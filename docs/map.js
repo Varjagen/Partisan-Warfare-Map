@@ -130,7 +130,8 @@ let map;
 const pad=()=>narrow()?{top:135,bottom:$('draw').classList.contains('shut')?190:innerHeight*.66,left:10,right:10}:{top:40,bottom:165,left:366,right:$('draw').classList.contains('shut')?30:436};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fly=(b,z)=>map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:pad(),maxZoom:z||10,duration:calm?0:1000});
-const HOME=[30.4,44.3,40.4,52.2],VIEWS={'All':HOME,'Crimea':[32.4,44.3,36.7,46.3],'South':[31.4,45.9,37.3,48],'Donbas':[36.6,46.8,40.3,50.1],'Kharkiv':[35.4,48.9,38.4,50.5],'North, 2022':[29.2,50,35.6,52.4]};
+// the opening view keeps the occupied area whole and uses the rest of the width for the country west of it
+const HOME=(()=>{const s=44.3,n=52.2,e=40.4,my=a=>Math.log(Math.tan(Math.PI/4+a*Math.PI/360))*180/Math.PI,p=pad(),h=innerHeight-p.top-p.bottom,w=innerWidth-p.left-p.right;return[Math.max(22,Math.min(30.4,e-w/h*(my(n)-my(s)))),s,e,n]})(),VIEWS={'All':HOME,'Crimea':[32.4,44.3,36.7,46.3],'South':[31.4,45.9,37.3,48],'Donbas':[36.6,46.8,40.3,50.1],'Kharkiv':[35.4,48.9,38.4,50.5],'North, 2022':[29.2,50,35.6,52.4]};
 $('go').innerHTML=Object.keys(VIEWS).map(k=>`<button>${k}</button>`).join('');
 $('go').onclick=e=>{const v=VIEWS[e.target.textContent];if(v)fly(v)};
 $('zoom').onclick=e=>{if(e.target.ariaLabel==='Zoom in')map.zoomIn();else if(e.target.ariaLabel)map.zoomOut()};
@@ -290,7 +291,7 @@ async function start(){
     const src=Object.fromEntries(Object.entries(geo).map(([k,d])=>[k,{type:'geojson',data:d,tolerance:.2}])),none=['==',['get','n'],'-'];
     const img=(n,b)=>({type:'image',url:new URL(n+Q,document.baseURI).href,coordinates:[[b[0],b[3]],[b[2],b[3]],[b[2],b[1]],[b[0],b[1]]]});
     const w=(a,b)=>['interpolate',['linear'],['zoom'],5,a,9,b],ln=(id,wd,x={})=>({id,type:'line',source:id,paint:{'line-width':wd},layout:{'line-join':'round'},...x});
-    map=new maplibregl.Map({container:'map',attributionControl:false,minZoom:3.500,maxZoom:12,maxBounds:[[20.500,38.900],[50.500,55]],dragRotate:false,pitchWithRotate:false,renderWorldCopies:false,fadeDuration:0,bounds:[[HOME[0],HOME[1]],[HOME[2],HOME[3]]],fitBoundsOptions:{padding:pad()},
+    map=new maplibregl.Map({container:'map',attributionControl:false,minZoom:3.500,maxZoom:12,maxBounds:[[2.200,36.200],[63.800,60.800]],dragRotate:false,pitchWithRotate:false,renderWorldCopies:false,fadeDuration:0,bounds:[[HOME[0],HOME[1]],[HOME[2],HOME[3]]],fitBoundsOptions:{padding:pad()},
       style:{version:8,sources:{...src,relief:img('relief.webp',m.relief),front:img('front.webp',m.front),far:img('front-far.webp',m.front)},
       layers:[{id:'bg',type:'background'},{id:'land',type:'fill',source:'land',paint:{'fill-antialias':false}},{id:'ua',type:'fill',source:'obl',paint:{'fill-antialias':false}},{id:'hill',type:'raster',source:'relief'},
         {id:'lib',type:'fill',source:'lib',paint:{'fill-opacity':.2}},{id:'libL',type:'line',source:'lib',paint:{'line-width':w(1,1.800)}},{id:'far',type:'raster',source:'far',maxzoom:6.800,paint:{'raster-fade-duration':0}},{id:'front',type:'raster',source:'front',minzoom:6.800,paint:{'raster-fade-duration':0}},{id:'pre',type:'fill',source:'pre',paint:{'fill-opacity':.34}},
