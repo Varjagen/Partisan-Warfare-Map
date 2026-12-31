@@ -9,7 +9,7 @@ The website is the `docs/` folder: plain HTML, CSS and JavaScript, with no build
 
 ## Data and safety
 
-`docs/incidents.json` is generated from version 37 of a private incident database. Change the database, not this file.
+`docs/incidents.json` is generated from version 38 of a private incident database. Change the database, not this file.
 
 Armed, sabotage and information incidents since 24 February 2022 are placed at the center of their district, and their descriptions name the district instead of the town. Links that name a private person are left out.
 
