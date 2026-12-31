@@ -7,11 +7,11 @@
 <meta property="og:description" content="Reported resistance incidents since 2014, with sources and evidence levels.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23d3222f'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="maplibre-gl.css?v=7a8e738da1">
+<link rel="stylesheet" href="maplibre-gl.css?v=b7afc4e820">
 <style>
 @font-face {font-family: 'Geist';font-style: normal;font-display: swap;font-weight: 100 900;src: url(fonts/geist-cyrillic-wght-normal.woff2) format('woff2-variations');unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;}@font-face {font-family: 'Geist';font-style: normal;font-display: swap;font-weight: 100 900;src: url(fonts/geist-cyrillic-ext-wght-normal.woff2) format('woff2-variations');unicode-range: U+20, U+A0, U+462-463, U+46A-46B, U+472-475, U+492-493, U+496-497, U+49A-49B, U+4A2-4A3, U+4AE-4AF, U+4B2-4B3, U+4B6-4B7, U+4BA-4BB, U+4C0, U+4CF, U+4D8-4D9, U+4E2-4E3, U+4E8-4E9, U+4EE-4EF, U+20B4;}@font-face {font-family: 'Geist';font-style: normal;font-display: swap;font-weight: 100 900;src: url(fonts/geist-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range: U+20, U+A0, U+100-113, U+116-12B, U+12E-130, U+132-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1CE, U+1E4-1E9, U+218-21B, U+237, U+259, U+2B9, U+2BC, U+2C7-2C8, U+2DD, U+300-301, U+303-304, U+306-30C, U+31B, U+323, U+326-328, U+1E20-1E21, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20AA, U+20B1, U+20B4, U+20B9, U+20BD, U+A78B-A78C;}@font-face {font-family: 'Geist';font-style: normal;font-display: swap;font-weight: 100 900;src: url(fonts/geist-latin-wght-normal.woff2) format('woff2-variations');unicode-range: U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-309, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212;}
 :root{color-scheme:light dark;--ink:light-dark(#15181c,#f2f3f4);--mute:light-dark(#60676f,#a2a9b1);--line:light-dark(#15181c1a,#ffffff1f);--soft:light-dark(#15181c0d,#ffffff14);--panel:light-dark(#fffffff0,#1c1f23f0);--solid:light-dark(#fff,#1c1f23);--sea:light-dark(#dfe5ea,#0f1114);--red:light-dark(#d3222f,#ff4b55);
---s0:light-dark(#8c0a1c,#ff3347);--s1:light-dark(#e8433c,#ff8f7a);--s2:light-dark(#f2a024,#f7bd4f);--s3:light-dark(#8a929b,#8f98a2);--s4:light-dark(#2f78d6,#5fa3ff);--p0:light-dark(#4a3aa7,#9385ec);--p1:light-dark(#0b7a43,#3fb57c);--p2:light-dark(#e0b400,#ffd92e);--p3:light-dark(#f07f00,#ff9a3d);--p4:light-dark(#7a2f0b,#c4744c);--p5:light-dark(#e85fb0,#f59ad0);--sh:0 1px 2px #0000001a,0 8px 28px light-dark(#1b2a3a24,#0008)}
+--s0:light-dark(#8c0a1c,#ff3347);--s1:light-dark(#e8433c,#ff8f7a);--s2:light-dark(#f2a024,#f7bd4f);--s3:light-dark(#8a929b,#8f98a2);--s4:light-dark(#2f78d6,#5fa3ff);--t0:light-dark(#8c0a1c,#ff3347);--t1:light-dark(#e8433c,#ff8f7a);--t2:light-dark(#f07f00,#ff9a3d);--t3:light-dark(#e0b400,#ffd92e);--t4:light-dark(#1f4fb0,#4d86ff);--t5:light-dark(#4fa8e8,#8fd0ff);--t6:light-dark(#8a929b,#8f98a2);--t7:light-dark(#a0601c,#c08a55);--t8:light-dark(#0b7a43,#2fa86a);--t9:light-dark(#6cc08b,#a5e6bd);--t10:light-dark(#e85fb0,#f59ad0);--t11:light-dark(#7d4bd0,#a98aff);--p0:light-dark(#4a3aa7,#9385ec);--p1:light-dark(#0b7a43,#3fb57c);--p2:light-dark(#e0b400,#ffd92e);--p3:light-dark(#f07f00,#ff9a3d);--p4:light-dark(#7a2f0b,#c4744c);--p5:light-dark(#e85fb0,#f59ad0);--sh:0 1px 2px #0000001a,0 8px 28px light-dark(#1b2a3a24,#0008)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -93,7 +93,7 @@ dialog{border:0;border-radius:20px;padding:28px 30px;max-width:620px;width:calc(
 .key{display:grid;gap:8px;font-size:14px;line-height:1.35}.key div{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}.key i{height:15px;border-radius:4px;margin-top:2px}
 .k0{background:#d3222f36;border:2px solid #d3222f}.k1{background:repeating-linear-gradient(135deg,#d3222f99 0 1.5px,#d3222f36 1.5px 5px)}.k2{background:#2f78d638;border:2px solid #2f78d6}
 #cred{position:fixed;right:18px;bottom:144px;font-size:11.5px;line-height:1.3;color:var(--mute);background:var(--panel);padding:3px 8px;border-radius:7px;transition:right .25s}#cred a{color:inherit}.drawn #cred{right:436px}
-.f i.y{border-radius:3px}dialog a,.sm a{color:inherit}
+.chip i{width:11px;height:11px;border-radius:50%}dialog a,.sm a{color:inherit}
 @media(max-width:860px){#cred{right:auto;left:10px;bottom:168px;font-size:10.5px;max-width:calc(100% - 20px)}.drawn #cred{right:auto}#side h2{margin-top:24px}}
 </style></head><body>
 <div id="map" aria-label="Map of incidents"></div><canvas id="dots" aria-hidden="true"></canvas><div id="big" aria-hidden="true"></div>
@@ -101,10 +101,10 @@ dialog{border:0;border-radius:20px;padding:28px 30px;max-width:620px;width:calc(
 <div id="side" class="card">
 <h1>Reported resistance in occupied Ukraine</h1><p class="up" id="up">2014 to 2026</p>
 <p class="say">Each dot is one reported incident. The map shows what was reported and found, not how much resistance took place. <button id="about">How to read this</button></p>
+<h2>Color by<span class="seg" role="radiogroup" aria-label="Color the dots by"><button role="radio" data-by="e" aria-checked="true">Evidence</button><button role="radio" data-by="y" aria-checked="false">Year</button><button role="radio" data-by="t" aria-checked="false">Type</button></span></h2>
 <h2><span id="fh">Evidence</span><button class="txt" id="reset" hidden>Clear filters</button></h2><div class="mix" id="mix"></div><div id="fs"></div>
-<h2>Color the dots by<span class="seg" role="radiogroup" aria-label="Color the dots by"><button role="radio" data-by="e" aria-checked="true">Evidence</button><button role="radio" data-by="y" aria-checked="false">Year</button></span></h2>
 <div id="find"><input id="q" type="search" placeholder="Search incidents or places" aria-label="Search incidents"><select id="cty" aria-label="Region"><option value="">All regions</option></select></div>
-<h2>Type of resistance</h2><div class="chips" id="fc"></div>
+<div id="ec" hidden><h2>Evidence</h2><div class="chips" id="fe"></div></div><div id="tc"><h2>Type of resistance</h2><div class="chips" id="fc"></div></div>
 <h2>Place</h2><div class="chips" id="fp"></div>
 <h2>Territory</h2><div class="key"><div><i class="k0"></i><span>Occupied by Russia, <span class="fd"></span></span></div><div><i class="k1"></i><span>Occupied before 24 February 2022</span></div><div><i class="k2"></i><span>Occupied after 24 February 2022 and since liberated</span></div></div>
 <p class="sm">Modelled on Institute for the Study of War maps. Not made by, reviewed by or affiliated with ISW.</p>
@@ -123,10 +123,10 @@ dialog{border:0;border-radius:20px;padding:28px 30px;max-width:620px;width:calc(
 <h3>Hollow dots</h3><p>These sit at the center of a district or community, not where the incident happened. Armed, sabotage and information incidents since 24 February 2022 are always shown this way, and their descriptions name the district instead of the town. The others name no town in their sources.</p>
 <h3>No position</h3><p id="nopos"></p>
 <h3>Diamonds</h3><p id="free"></p>
-<h3>Colors</h3><p>The color grades the evidence that the incident happened. It doesn't grade who was responsible. You can also color the dots by year.</p>
+<h3>Colors</h3><p>The color grades the evidence that the incident happened. It doesn't grade who was responsible. You can also color the dots by year or by type of resistance. Types that are close to each other have related colors.</p>
 <h3>Territory</h3><p>The red area is drawn from <a href="https://deepstatemap.live" target="_blank" rel="noopener">DeepState</a>, <span class="fd"></span>. The blue area shows towns that <a href="https://github.com/zhukovyuri/VIINA" target="_blank" rel="noopener">VIINA</a>, a dataset by Yuri Zhukov under the Open Database License, lists as Russian-held for at least a week after 24 February 2022 and that are not in the red area. That dataset was read up to the end of 2025. The edges are approximate. Snake Island is not drawn, and one small patch west of Enerhodar was left out as a likely error in the data.</p>
 <h3>What it can't show</h3><p>More dots can mean more reporting or more research there, not more resistance. An incident reported in several towns is placed at one of them.</p>
 <h3>Sources</h3><p id="srcs"></p><p>Oblast boundaries © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, Overture Maps Foundation. Coastlines, rivers, roads, relief, neighboring borders and the 2022 line in Donbas from Natural Earth.</p>
 <button class="pri" id="dlgx">Close</button></dialog>
-<script src="maplibre-gl.js?v=7a8e738da1"></script><script src="map.js?v=7a8e738da1"></script>
+<script src="maplibre-gl.js?v=b7afc4e820"></script><script src="map.js?v=b7afc4e820"></script>
 </body></html>
