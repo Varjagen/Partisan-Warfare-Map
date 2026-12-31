@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Resistance incident map</title><link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="description" content="Interactive map of 1,799 reported resistance incidents in Russian-occupied Ukraine, 2014 to 2026, with sources and evidence levels.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts/arimo.css">
+<style>
+:root{color-scheme:light;--sea:#cfdde6;--ink:#1a1a1a;--soft:#555;--panel:#fff;--edge:#b5b5b5;--acc:#005ce6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Arimo,Arial,Helvetica,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1320px;margin:auto;padding-inline:max(16px,2.5vw)}
+header{padding-top:28px}
+h1{font:700 clamp(24px,3vw,34px)/1.15 Arimo,Arial,sans-serif;margin:0 0 10px;text-wrap:balance}
+h2{font:700 22px/1.2 Arimo,Arial,sans-serif;margin:0 0 6px}
+header p{max-width:70ch;margin:0 0 18px;color:var(--soft)}
+fieldset{border:0;padding:0;margin:0 0 12px}
+legend{font-weight:700;padding:0;margin-bottom:6px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+.chips button,.act{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:3px 11px 3px 8px;border-radius:3px;border:1px solid var(--edge);background:var(--panel);font-size:14px}
+.chips button span{color:var(--soft)}
+.chips button[aria-pressed=false]{opacity:.42}
+.chips svg,.g{width:16px;height:16px;flex:none;overflow:visible}
+.act{padding-inline:12px}
+button:hover{border-color:var(--soft)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:2px 0 14px}
+label{display:inline-flex;gap:9px;align-items:center;min-height:36px}
+input{width:20px;height:20px;accent-color:var(--acc)}
+#map{position:relative;height:clamp(520px,86vh,900px);border:2px solid #1a1a1a;background:var(--sea);overflow:hidden}
+#map>svg{display:block;width:100%;height:100%;cursor:grab}
+#map>svg:active{cursor:grabbing}
+.zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:3px;border:1px solid #777;background:var(--panel);font-size:20px;line-height:1}
+.zoom #reset{font-size:13px}
+.mk,.g path{stroke:#1a1a1a;stroke-width:.9}.mk{cursor:pointer}
+.mk.free{stroke-width:2.4}.mk.on{stroke:#00a2ff;stroke-width:3}
+.city{fill:var(--ink);font-size:12.5px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;}
+.city.s{font-size:11.5px;font-weight:400}
+.ref{fill:#444;font-size:11.5px;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}
+.cl{cursor:pointer}.cl text{font-size:12px;font-weight:700;text-anchor:middle;fill:#1a1a1a;pointer-events:none}.cl .o{fill:#fff;stroke:#1a1a1a;stroke-width:1.1}.cl.free .o{stroke-dasharray:3 2;stroke-width:1.5}.cl.on .o{stroke:#005ce6;stroke-width:3.5}.cl:hover .o{stroke-width:2.4}
+.reg{fill:#5c5c5c;font-size:12px;letter-spacing:.04em;paint-order:stroke;stroke:#fffb;stroke-width:3px;text-anchor:middle;pointer-events:none}
+.water{fill:#46708c;font-style:italic;stroke:none}
+#tip{position:absolute;pointer-events:none;background:#fff;color:#1a1a1a;border:1px solid #1a1a1a;padding:8px 11px;max-width:270px;font-size:14px;line-height:1.35;box-shadow:0 2px 8px #0003}
+#tip b{display:block}
+#card{position:absolute;left:12px;bottom:12px;width:min(400px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--panel);border:1px solid #1a1a1a;padding:14px 16px;z-index:2;font-size:15px}
+#card h3{margin:0 34px 6px 0;font-size:17px;line-height:1.25}
+#card p{margin:0 0 8px}
+#card .x{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;background:none;font-size:20px}
+a{color:var(--acc)}
+.meta{color:var(--soft)}
+[hidden]{display:none!important}
+section{padding-block:26px 8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;color:var(--soft);font-weight:500}
+th,td{padding:9px 14px 9px 0;border-bottom:1px solid #ddd;vertical-align:top}
+td:first-child{white-space:nowrap}
+td button{background:none;border:0;padding:0;text-align:left;text-decoration:underline;text-decoration-color:#999;text-underline-offset:3px}
+.k{display:flex;gap:9px;align-items:flex-start}.k .g{margin-top:4px}
+#more{margin-top:14px;min-height:44px}
+footer{padding-block:18px 40px;color:var(--soft);font-size:15px}
+footer p{max-width:80ch;margin:0 0 8px}
+.ttl{background:#fff;border:2px solid #1a1a1a;border-bottom:0;padding:9px 14px 10px;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;justify-content:space-between}
+.ttl b{display:block;font-size:17px;line-height:1.2}.ttl span{font-size:13px;color:var(--soft)}
+.key{position:absolute;right:0;bottom:0;background:#fff;border:solid #1a1a1a;border-width:1px 0 0 1px;padding:11px 13px;font-size:13px;line-height:1.3;width:276px}
+.key b{display:block;margin-bottom:6px}.key b:not(:first-child){margin-top:10px}.key div{display:flex;gap:9px;align-items:center;margin-bottom:6px}.key div>svg{width:30px;height:18px;flex:none}.key .yk{display:grid;grid-template-columns:auto auto;gap:6px 12px;justify-content:start}.key .yk div{margin:0}
+.key .bar{margin:10px 0 0;align-items:flex-end}.bar i{display:block;border:1.5px solid #1a1a1a;border-top:0;height:6px;flex:none}
+.key .bar svg{width:16px;height:26px;margin-left:auto}
+.yb{display:flex;align-items:flex-end;gap:3px;height:74px;margin:4px 0 2px}.yb div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:11px;color:var(--soft)}.yb i{display:block;border-radius:2px 2px 0 0;outline:.5px solid #0006}
+.ya{display:flex;gap:3px;font-size:11px;color:var(--soft);margin-bottom:10px}.ya span{flex:1;text-align:center}
+.tl{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:13.5px}.tl li{display:flex;gap:7px;align-items:center}.tl li span{margin-left:auto;color:var(--soft)}
+.il{list-style:none;margin:0;padding:0;border-top:1px solid #ddd}.il li{border-bottom:1px solid #eee}.il button{display:flex;gap:9px;width:100%;text-align:left;background:none;border:0;padding:8px 2px;font-size:14px;line-height:1.3}.il button:hover{background:#f2f5f8}.il .g{margin-top:2px}.il small{display:block;color:var(--soft);font-size:12.5px}
+@media(max-width:640px){.ttl{padding:7px 10px}.ttl b{font-size:15px}.ttl span{font-size:12px}.city{font-size:11.5px}.cl text{font-size:10.5px}.key{position:static;width:auto;border:2px solid #1a1a1a;border-top:0;margin-bottom:18px}main{display:flex;flex-direction:column}#wrap{order:-1}#map{height:500px}#card{left:0;bottom:0;width:100%;max-height:78%;border-width:1px 0 0}thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid #ddd}td{display:block;border:0;padding:1px 0}.chips button{padding-right:8px}}
+</style></head><body>
+<header>
+<h1>Reported resistance clusters in a few southern and eastern cities</h1>
+<p>1,799 incidents reported in Russian-occupied Ukraine, February 2014 to December 2026. A larger circle means more reported incidents, and its colors show the years. Select a circle to read them. The map shows what was reported and found, not how much resistance took place.</p>
+</header>
+<main>
+<fieldset><legend>Year</legend><div class="chips" id="years"></div></fieldset>
+<fieldset><legend>Type of resistance</legend><div class="chips" id="types"></div></fieldset>
+<div class="row"><label for="ver">Evidence <select id="ver"><option value="0">All levels</option><option value="1">Hide unverified claims without pictures</option><option value="2">Plausible or stronger</option><option value="3">Only confirmed or strongly corroborated</option></select></label><label for="each"><input type="checkbox" id="each">Show every incident as its own marker</label><label for="free"><input type="checkbox" id="free" checked>Show places not occupied at the time</label><button class="act" id="all" type="button">Show all</button><span id="count" class="meta" role="status">Loading the incidents</span></div>
+<div id="wrap" style="position:relative"><div class="ttl"><b>Reported resistance in Russian-occupied Ukraine</b><span>February 2014 to December 2026. Territory as of 27 December 2026</span></div><div id="map"><svg id="svg" role="img" aria-label="Map of Ukraine with a circle for each town with reported incidents. The same incidents are listed in the table below."></svg>
+<div class="zoom"><button id="in" type="button" aria-label="Zoom in">+</button><button id="out" type="button" aria-label="Zoom out">−</button><button id="reset" type="button">Reset</button></div>
+<div id="card" hidden></div><div id="tip" hidden></div></div>
+<div class="key"><b>Territory</b>
+<div><svg viewBox="0 0 30 18"><rect x="1" y="1" width="28" height="16" fill="#f8b9b3" stroke="#e00000" stroke-width="2"/></svg>Occupied by Russia</div>
+<div><svg viewBox="0 0 30 18"><rect x="1" y="1" width="28" height="16" fill="#f8b9b3"/><path d="M1 9L9 1M1 17L17 1M9 17L25 1M17 17L29 5M25 17L29 13" stroke="#a00000" stroke-width="1.2"/></svg>Occupied before 24 February 2022</div>
+<div><svg viewBox="0 0 30 18"><rect x="1" y="1" width="28" height="16" fill="#b5dbf5" stroke="#2a86c8" stroke-width="2"/></svg>Liberated: occupied after 24 February 2022, now back under Ukraine</div>
+<div id="k1" style="display:block"><b>Incidents per town</b>
+<div><svg id="ks" viewBox="0 0 104 54" style="width:104px;height:54px"></svg><span>1, 25 and 100 incidents</span></div>
+<div class="yk"><div><svg viewBox="0 0 30 18"><rect x="7" y="1" width="16" height="16" fill="#4a3aa7" stroke="#1a1a1a"/></svg>2014 to 2021</div><div><svg viewBox="0 0 30 18"><rect x="7" y="1" width="16" height="16" fill="#0b7a43" stroke="#1a1a1a"/></svg>2022</div><div><svg viewBox="0 0 30 18"><rect x="7" y="1" width="16" height="16" fill="#ffd92e" stroke="#1a1a1a"/></svg>2023</div><div><svg viewBox="0 0 30 18"><rect x="7" y="1" width="16" height="16" fill="#f07f00" stroke="#1a1a1a"/></svg>2024</div><div><svg viewBox="0 0 30 18"><rect x="7" y="1" width="16" height="16" fill="#7a2f0b" stroke="#1a1a1a"/></svg>2025</div><div><svg viewBox="0 0 30 18"><rect x="7" y="1" width="16" height="16" fill="#f078c0" stroke="#1a1a1a"/></svg>2026</div></div>
+<div><svg viewBox="0 0 30 18"><circle cx="15" cy="9" r="7.4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="3 2"/></svg>Place not occupied at the time</div></div>
+<div id="k2" hidden style="display:block"><b>Each incident</b><div>Color shows the year and shape shows the type, as in the buttons above the map.</div>
+<div><svg viewBox="0 0 30 18"><circle cx="15" cy="9" r="5.6" fill="#fff" stroke="#3f1d8a" stroke-width="2.6"/></svg>Hollow marker: place not occupied at the time</div></div>
+<div class="bar"><i id="bar"></i><span id="km"></span><svg viewBox="0 0 16 26" aria-label="North is up"><path d="M8 1L14 16L8 12.5L2 16Z" fill="#1a1a1a"/><text x="8" y="25.5" text-anchor="middle" font-size="9" font-weight="700">N</text></svg></div></div></div>
+<section><h2>Incidents shown</h2><table><thead><tr><th>Date</th><th>Place</th><th>Incident</th><th>Status</th></tr></thead><tbody id="list"></tbody></table><button class="act" id="more" type="button">Show 50 more</button></section>
+</main>
+<footer>
+<p>Each circle stands at the center of a town, and its area grows with the number of incidents. Towns that would cover each other are joined until you zoom in. No exact site is shown.</p>
+<p>Armed, sabotage and information incidents since 24 February 2022 are placed at the center of their district, not where they happened, and their descriptions name the district instead of the town.</p>
+<p>72 incidents have no position, because no source names a place or they cover a whole region. They appear only in the table. Where a source names only a district or community, the incident stands at its center. An incident reported in several towns is placed at one of them.</p>
+<p>Dashed circles hold 35 acts in places that Russia did not hold at the time, such as Odesa, Mykolaiv and Svatove in 2014. They are not part of the 1,799.</p>
+<p>Red area: <a href="https://deepstatemap.live" target="_blank" rel="noopener">DeepState</a> data for 27 December 2026.</p>
+<p>Blue area: towns that <a href="https://github.com/zhukovyuri/VIINA" target="_blank" rel="noopener">VIINA</a>, a dataset by Yuri Zhukov under the Open Database License, lists as Russian-held for at least a week after 24 February 2022 and that are not in the red area. The dataset compares five sources and was read up to the end of 2025. The edges are approximate. Snake Island is not drawn, and one small patch west of Enerhodar was left out as a likely error in the data.</p>
+<p>Source: incident database, version 37, 31 December 2026. Boundaries © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, Overture Maps Foundation. Coastlines, rivers, roads, neighboring borders and the 2022 line in Donbas from Natural Earth.</p>
+<p>The styling follows maps by the Institute for the Study of War. This is not an ISW product, and ISW did not supply or review the data.</p>
+</footer>
+<script src="d3.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const YC={2014:'#2c1f73',2015:'#3b2d91',2016:'#4a3aa7',2017:'#5c4db8',2018:'#7163c7',2019:'#887bd5',2020:'#a196e2',2021:'#bdb4ee',2022:'#0b7a43',2023:'#ffd92e',2024:'#f07f00',2025:'#7a2f0b',2026:'#f078c0'};
+// one shape per database category, drawn around 0,0 at about 5.5px radius
+const poly=(n,r,a=-90)=>'M'+d3.range(n).map(i=>{const t=(a+i*360/n)*Math.PI/180;return (r*Math.cos(t)).toFixed(2)+' '+(r*Math.sin(t)).toFixed(2)}).join('L')+'Z';
+const star=(n,r,q)=>'M'+d3.range(2*n).map(i=>{const t=(-90+i*180/n)*Math.PI/180,s=i%2?q:r;return (s*Math.cos(t)).toFixed(2)+' '+(s*Math.sin(t)).toFixed(2)}).join('L')+'Z';
+const plus='M-2 -6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z';
+const TY=[
+['Armed action',poly(3,7)],
+['Sabotage',star(5,7.4,3.2)],
+['Demonstration',"M5.2 0A5.2 5.2 0 1 1 -5.2 0A5.2 5.2 0 1 1 5.2 0Z"],
+['Symbolic act','M-4.7 -4.7H4.7V4.7H-4.7Z'],
+['Information passing',poly(4,6.6)],
+['Leaflets and material','M-3 -6H3V6H-3Z'],
+['Other nonviolent resistance',poly(3,7,90)],
+['Strike or labor action',poly(6,6)],
+['Refusal to cooperate',plus],
+['Civil disobedience','M-6.4 -2.8H6.4V2.8H-6.4Z'],
+['Cultural or language act','M-6.2 3.4A6.2 6.2 0 0 1 6.2 3.4Z'],
+['Resistance to mobilization','M-4 -4L0 -1.4L4 -4L6.4 -1.6L1.6 0L6.4 1.6L4 4L0 1.4L-4 4L-6.4 1.6L-1.6 0L-6.4 -1.6Z']];
+const el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k in e&&k!=='list'?e[k]=a[k]:e.setAttribute(k,a[k]);e.append(...c.filter(x=>x!=null));return e};
+const glyph=(t,c)=>{const s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox','-8 -8 16 16');s.setAttribute('class','g');s.setAttribute('aria-hidden','true');p.setAttribute('d',TY[t][1]);p.setAttribute('fill',c);s.append(p);return s};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const when=r=>{const [y,m,d]=r.date.split('-');let s=(d?+d+' ':'')+(m?MON[m-1]+' ':'')+y;if(r.prec==='Week')s='Week of '+s;if(r.prec&&r.prec.startsWith('Range'))s='From '+s;if(r.prec==='Season')s='About '+s;return s};
+const where=r=>[r.place,r.region].filter(Boolean).join(', ')||'Place not known';
+const lab=r=>(r.place||'').replace(/ (Raion|raion|City|Urban).*$/,'');
+const small=()=>innerWidth<640&&T0.k<2;
+const yr=r=>+r.date.slice(0,4);
+const sy=new Set(),st=new Set();let D=[],F=[],G,vis=[],visF=[],page=50,sel=null,town=null,CL=[],T0=d3.zoomIdentity,base={k:1,x:0,y:0};
+const svg=d3.select('#svg'),ng=svg.append('g'),rg=svg.append('g'),fg=svg.append('g'),mg=svg.append('g'),cg=svg.append('g'),lg=svg.append('g');
+const REF=[['Kyiv',30.52,50.45],['Kharkiv',36.23,49.99],['Chernihiv',31.29,51.49],['Sumy',34.80,50.91],['Poltava',34.55,49.59],['Dnipro',35.04,48.46],['Zaporizhzhia',35.14,47.84],['Kryvyi Rih',33.39,47.91],['Cherkasy',32.06,49.44],['Kramatorsk',37.58,48.74]];
+const PER=[['2014 to 2021','#4a3aa7'],...[2022,2023,2024,2025,2026].map(y=>[''+y,YC[y]])],pe=r=>Math.max(0,yr(r)-2021);
+const each=()=>$('each').checked;
+const REG=[['Crimea',34.25,45.33],['Kherson Oblast',34.1,47.25],['Zaporizhzhia Oblast',35.9,47.68],['Donetsk Oblast',37.4,48.55],['Luhansk Oblast',38.95,49.05],['Kharkiv Oblast',36.4,49.65],['Dnipropetrovsk Oblast',34.9,48.45],['Sumy Oblast',34.0,51.05],['Chernihiv Oblast',32.0,51.3],['Kyiv Oblast',30.8,50.1],['Mykolaiv Oblast',31.9,47.5],['Sea of Azov',36.7,45.85,1],['Black Sea',32.3,44.9,1],['Odesa Oblast',30.2,46.9],['Russia',40.6,50.7],['Russia',38.9,45.6]];
+const proj=d3.geoConicEqualArea().parallels([45.5,50.5]).rotate([-35.4,0]).fitExtent([[30,30],[970,970]],{type:'MultiPoint',coordinates:[[30.6,44.2],[40.4,44.2],[30.6,52.4],[40.4,52.4]]});
+const KM=proj.scale()/6371;
+const sx=x=>T0.applyX(base.x+x*base.k),syy=y=>T0.applyY(base.y+y*base.k);
+const RK={'Confirmed':3,'Strongly corroborated':3,'Plausible but unconfirmed':2,'Claim with photo or video':1,'Unverified claim':0,'Disputed':1,'Discredited':0};
+const pass=(r,skip)=>(skip==='y'||!sy.size||sy.has(yr(r)))&&(skip==='t'||!st.size||st.has(r.type))&&(RK[r.status]??0)>=+$('ver').value;
+const zoom=d3.zoom().scaleExtent([1,14]).filter(e=>e.type==='wheel'?e.ctrlKey||e.metaKey:e.touches?e.touches.length>1||T0.k>1:!e.button)
+ .on('zoom',e=>{T0=e.transform;$('svg').style.touchAction=T0.k>1?'none':'pan-y';$('tip').hidden=true;place()}).on('end',()=>{spread();place()});
+function place(){
+ const t=`translate(${T0.x+base.x*T0.k},${T0.y+base.y*T0.k}) scale(${T0.k*base.k})`;ng.attr('transform',t);
+ mg.selectAll('path').attr('transform',r=>`translate(${sx(r.x)+r.dx},${syy(r.y)+r.dy})`+(small()?' scale(.62)':''));
+ const pk=T0.k*base.k*KM,n=[200,100,50,25,10,5].find(v=>v*pk<=120)||5;$('bar').style.width=n*pk+'px';$('km').textContent=n+' km';
+ rg.selectAll('text').attr('x',r=>sx(r.p[0])).attr('y',r=>syy(r.p[1]));
+ fg.selectAll('g').attr('transform',r=>`translate(${sx(r.p[0])},${syy(r.p[1])})`);
+ cg.selectAll('.cl').attr('transform',c=>`translate(${sx(c.x)+c.ox},${syy(c.y)+c.oy})`);
+ lg.selectAll('text').attr('x',c=>sx(c.x)+(c.dx||0)).attr('y',c=>syy(c.y)+c.dy);
+}
+const rad=n=>Math.max(5,2.55*Math.sqrt(n))*(small()?.72:1)*Math.min(1.45,1+.09*(T0.k-1));
+const dis=n=>n.replace(/ Raion$/,' district');
+function clusters(){
+ const A=[];
+ for(const [L,free] of [[vis,0],[visF,1]]){
+  const t=d3.rollups(L.filter(r=>r.x!=null),v=>({x:v[0].x,y:v[0].y,v,free,name:dis(v[0].place||(/Sevastopol/.test(v[0].region)?'Sevastopol':v[0].region||''))}),r=>r.x+'|'+r.y).map(d=>d[1]).sort((a,b)=>b.v.length-a.v.length);
+  const C=[];
+  for(const q of t){let b=null,bd=1e9;for(const c of C){const d=Math.hypot(sx(c.x)-sx(q.x),syy(c.y)-syy(q.y));if(d<rad(c.v.length)+rad(q.v.length)*.35&&d<bd){b=c;bd=d}}
+   if(b){b.v=b.v.concat(q.v);b.t.push(q)}else C.push({...q,t:[q]})}
+  C.forEach(c=>{c.n=c.v.length;c.r=rad(c.n);const m=c.t.filter(q=>!/ district$/.test(q.name)).sort((a,b)=>b.v.length-a.v.length)[0];if(m&&m.v.length>=c.t[0].v.length*.15)c.name=m.name;c.more=new Set(c.t.map(q=>q.name)).size-1;c.id=c.free+'|'+c.x+'|'+c.y});
+  A.push(...C)}
+ A.forEach(c=>{c.ox=c.oy=0;if(c.free){const b=A.filter(q=>!q.free).find(q=>Math.hypot(sx(q.x)-sx(c.x),syy(q.y)-syy(c.y))<q.r+c.r*.5);if(b){const h=b.r+c.r+1;c.ox=sx(b.x)-sx(c.x)-h*.71;c.oy=syy(b.y)-syy(c.y)-h*.71}}});
+ return A.sort((a,b)=>b.n-a.n)}
+const arc=d3.arc(),pie=d3.pie().sort(null).value(d=>d.length);
+function bubble(g,c){g.append('circle').attr('class','o').attr('r',c.r);const v=PER.map((p,i)=>i).map(i=>c.v.filter(r=>pe(r)===i)),hole=c.r>=11?c.r*.62:0;
+ g.selectAll('path').data(pie(v)).join('path').attr('d',a=>arc({...a,innerRadius:hole,outerRadius:Math.max(1,c.r-(c.free?2.4:1))})).attr('fill',(a,i)=>PER[i][1]).attr('fill-opacity',c.free?.55:1).attr('stroke',v.filter(x=>x.length).length>1?'#1a1a1a':'none').attr('stroke-width',c.r>=11?.7:.4);
+ if(hole)g.append('circle').attr('r',hole).attr('fill','#fff').attr('stroke','#1a1a1a').attr('stroke-width',.7);
+ if(hole)g.append('text').attr('dy','.35em').text(c.n)}
+function drawTowns(){
+ CL=clusters();const W=$('map').clientWidth,HH=$('map').clientHeight,boxes=[];
+ boxes.push([W-64,0,W,170]);const k=document.querySelector('.key');if(getComputedStyle(k).position==='absolute')boxes.push([W-k.offsetWidth-4,HH-k.offsetHeight-4,W,HH]);
+ cg.selectAll('.cl').data(CL,c=>c.id).join('g').attr('class',c=>'cl'+(c.free?' free':'')).classed('on',c=>town&&c.id===town).each(function(c){const g=d3.select(this);g.selectAll('*').remove();bubble(g,c)})
+  .on('pointermove',(e,c)=>{if(e.pointerType==='mouse')tipT(e,c)}).on('pointerleave',()=>$('tip').hidden=true).on('click',(e,c)=>{$('tip').hidden=true;showTown(c)}).order();
+ const P=CL.map(c=>({x:sx(c.x)+c.ox,y:syy(c.y)+c.oy,r:c.r,c})),dots=REF.map(r=>({x:sx(r.X),y:syy(r.Y),r:2.5}));
+ const over=(b,me)=>boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])||b[0]<2||b[2]>W-2||b[1]<2||b[3]>HH-3||P.concat(dots).some(p=>{if(p.c&&p.c===me)return;const dx=p.x-Math.max(b[0],Math.min(p.x,b[2])),dy=p.y-Math.max(b[1],Math.min(p.y,b[3]));return dx*dx+dy*dy<p.r*p.r});
+ const put=(c,x,y,r,name,fw)=>{const w=name.length*fw+4;for(const [dx,dy] of [[r+4,4],[-r-w,4],[-w/2,-r-5],[-w/2,r+13],[r*.7+3,-r*.7-2],[r*.7+3,r*.7+10],[-r*.7-w,-r*.7-2],[-r*.7-w,r*.7+10]]){const b=[x+dx-1,y+dy-10,x+dx+w,y+dy+3];if(!over(b,c)){boxes.push(b);return{dx,dy}}}};
+ const min=T0.k<1.5?(small()?25:4):T0.k<2.4?2:1,used=new Set(),ok=[];
+ for(const c of CL){if(!c.name||used.has(c.name)||c.n<min&&CL.length>40)continue;const p=put(c,sx(c.x),syy(c.y),c.r,c.name,c.n>=15?7.1:6.1);if(p){used.add(c.name);ok.push(Object.assign(c,p))}}
+ lg.selectAll('text').data(ok,c=>c.id).join('text').attr('class',c=>'city'+(c.n>=15?'':' s')).style('text-anchor','start').text(c=>c.name);
+ REF.forEach(r=>{const near=used.has(r[0])||P.some(p=>Math.hypot(p.x-sx(r.X),p.y-syy(r.Y))<p.r+3);r.q=near?null:put(null,sx(r.X),syy(r.Y),3,r[0],6.1)});
+ fg.selectAll('g').style('display',r=>r.q?null:'none').select('text').attr('x',r=>r.q?r.q.dx:0).attr('y',r=>r.q?r.q.dy:0);
+ rg.selectAll('text').attr('display',r=>{const w=r.n.length*6.8,x=sx(r.p[0]),y=syy(r.p[1]);return over([x-w/2,y-11,x+w/2,y+4])?'none':null});
+}
+function tipT(e,c){const t=$('tip'),b=$('map').getBoundingClientRect(),n=PER.map((p,i)=>i).map(i=>c.v.filter(r=>pe(r)===i).length);t.replaceChildren(el('b',{},c.name+(c.more?` and ${c.more} nearby place${c.more>1?'s':''}`:'')),`${c.n} incident${c.n>1?'s':''}`,...PER.flatMap((p,i)=>n[i]?[el('br'),`${p[0]}: ${n[i]}`]:[]),...(c.free?[el('br'),'Not occupied at the time']:[]));t.hidden=false;
+ const x=e.clientX-b.left,y=e.clientY-b.top;t.style.left=Math.max(6,Math.min(x+14,b.width-t.offsetWidth-6))+'px';t.style.top=(y+18+t.offsetHeight>b.height?y-t.offsetHeight-12:y+18)+'px'}
+let last=null;
+function showTown(c){sel=null;town=c.id;last=c;cg.selectAll('.cl').classed('on',q=>q.id===town);const k=$('card'),y=d3.rollup(c.v,v=>v.length,yr),mx=d3.max(y.values()),ty=d3.rollups(c.v,v=>v.length,r=>r.type).sort((a,b)=>b[1]-a[1]),v=c.v.slice().sort((a,b)=>d3.ascending(a.date,b.date));let n=60;
+ const ul=el('ul',{className:'il'}),fill=()=>{ul.replaceChildren(...v.slice(0,n).map(r=>el('li',{},el('button',{type:'button',onclick:()=>show(r)},glyph(r.type,YC[yr(r)]),el('span',{},r.title,el('small',{},when(r)+(c.t.length>1&&r.place?' · '+dis(r.place):'')+' · '+r.status))))));if(v.length>n)ul.append(el('li',{},el('button',{type:'button',onclick:()=>{n+=200;fill()}},'Show more')))};fill();
+ k.replaceChildren(el('button',{className:'x',type:'button',ariaLabel:'Close',onclick:()=>show(null)},'×'),el('h3',{},c.name+(c.more?` and ${c.more} nearby place${c.more>1?'s':''}`:'')),el('p',{className:'meta'},`${c.n} incident${c.n>1?'s':''} with these filters`+(c.free?'. Not occupied at the time':'')),
+ c.t.length>1&&T0.k<13?el('p',{},el('button',{className:'act',type:'button',onclick:()=>{const W=$('map').clientWidth,H=$('map').clientHeight,z=Math.min(14,T0.k*2.2);show(null);svg.call(zoom.transform,d3.zoomIdentity.translate(W/2-z*(base.x+c.x*base.k),H/2-z*(base.y+c.y*base.k)).scale(z))}},'Zoom in to separate the places')):null,
+ el('div',{className:'yb',role:'img',ariaLabel:'Incidents by year: '+d3.range(2014,2027).map(q=>q+': '+(y.get(q)||0)).join(', ')},...d3.range(2014,2027).map(q=>{const m=y.get(q)||0;return el('div',{},m?''+m:'',el('i',{style:`height:${m?Math.max(2,m/mx*54):0}px;background:${YC[q]}`}))})),
+ el('div',{className:'ya',ariaHidden:'true'},...d3.range(2014,2027).map(q=>el('span',{},'’'+(''+q).slice(2)))),
+ el('ul',{className:'tl'},...ty.map(([t,m])=>el('li',{},glyph(t,'#4d4d4d'),TY[t][0],el('span',{},''+m)))),ul);k.querySelectorAll(':scope>*').length;k.hidden=false;k.scrollTop=0}
+function spread(){
+ if(!each()){drawTowns();return}
+ const m=vis.concat(visF).filter(r=>r.x!=null),n=m.map(r=>({r,ax:sx(r.x),ay:syy(r.y)}));
+ n.forEach((q,i)=>{q.x=q.ax+Math.cos(i*2.4)*.5;q.y=q.ay+Math.sin(i*2.4)*.5});
+ const R=small()?3.7:6.1;
+ d3.forceSimulation(n).force('c',d3.forceCollide(R).iterations(3)).force('x',d3.forceX(q=>q.ax).strength(.16)).force('y',d3.forceY(q=>q.ay).strength(.16)).stop().tick(150);
+ n.forEach(q=>{q.r.dx=q.x-q.ax;q.r.dy=q.y-q.ay});
+ const by=d3.rollups(m,v=>({x:v[0].x,y:v[0].y,name:lab(v[0]),n:v.length,free:v.every(r=>r.free),dy:d3.max(v,r=>r.dy)+18,up:d3.min(v,r=>r.dy)-10}),r=>lab(r)+r.x).map(d=>d[1]).sort((a,b)=>b.n-a.n);
+ const min=T0.k<1.6?8:T0.k<3?4:T0.k<5?2:1,boxes=[],used=new Set();
+ const W=$("map").clientWidth,HH=$("map").clientHeight;
+ const hits=b=>n.filter(q=>q.x>b[0]&&q.x<b[2]&&q.y>b[1]-3&&q.y<b[3]+3).length,clash=b=>b[0]<0||b[2]>W||b[3]>HH-3||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+ const ok=by.filter(c=>{if(!c.name||used.has(c.name)||c.n<(c.free?Math.min(min,5):min)&&vis.length>60)return;const w=c.name.length*7.4+6,x=sx(c.x),y=syy(c.y);
+  const best=[c.dy,c.up,4].map(dy=>({dy,b:[x-w/2,y+dy-12,x+w/2,y+dy+4]})).filter(o=>!clash(o.b)).map(o=>({...o,h:hits(o.b),q:by.filter(e=>e!==c&&e.n>=20&&Math.abs(sx(e.x)-x)<80&&(syy(e.y)-y)*o.dy>0&&Math.abs(syy(e.y)-y)<Math.abs(o.dy)).length*99})).sort((a,b)=>a.h+a.q-b.h-b.q)[0];
+  if(!best||best.h>(c.n>=20?99:c.free?3:1))return;c.dy=best.dy;used.add(c.name);boxes.push(best.b);return 1});
+ rg.selectAll('text').attr('display',r=>{const w=r.n.length*6.6,x=sx(r.p[0]),y=syy(r.p[1]),b=[x-w/2,y-12,x+w/2,y+4];return clash(b)||hits(b)?'none':null});
+ lg.selectAll('text').data(ok,c=>c.name+c.x).join('text').attr('class','city').style('text-anchor','middle').text(c=>c.name);
+}
+function key(){const f=innerWidth<640?.72:1,ks=d3.select('#ks');ks.selectAll('*').remove();let x=1;for(const n of [1,25,100]){const r=Math.max(5,2.55*Math.sqrt(n))*f;ks.append('circle').attr('cx',x+r).attr('cy',53-r).attr('r',r).attr('fill','#fff').attr('stroke','#1a1a1a');x+=2*r+4}}
+function size(){key();const W=$('map').clientWidth,full=$('map').clientHeight,H=full,p=22,xs=d3.extent(D.concat(F),r=>r.x),ys=d3.extent(D.concat(F),r=>r.y);
+ base.k=Math.min((W-2*p-20)/(xs[1]-xs[0]),(H-2*p-(innerWidth<640?10:8))/(ys[1]-ys[0]));base.x=W/2-base.k*(xs[0]+xs[1])/2;base.y=H/2-base.k*(ys[0]+ys[1])/2;
+ svg.attr('viewBox',`0 0 ${W} ${full}`);zoom.extent([[0,0],[W,full]]).translateExtent([[-W*.5,-H*.4],[W*1.5,H*1.4]]);spread();place()}
+function show(r,keep){const back=!each()&&last&&town&&r&&!keep?last:null;if(!r||keep){town=null;cg.selectAll('.cl').classed('on',false)}sel=r;mg.selectAll('path').classed('on',q=>q===sel).style('stroke',q=>q.free&&q!==sel?YC[yr(q)]:null);const c=$('card');if(!r){c.hidden=true;return}
+ c.replaceChildren(...[el('button',{className:'x',type:'button',ariaLabel:'Close',onclick:()=>show(null)},'×'),back?el('p',{style:'margin-right:34px'},el('button',{className:'act',type:'button',onclick:()=>showTown(back)},'← All in '+back.name)):'',el('h3',{},r.title),
+ el('p',{className:'meta'},when(r)+' · '+where(r)),r.free?el('p',{className:'meta'},r.free+'. Not counted with the occupied territory.'):null,el('p',{},r.text||''),r.gen?el('p',{className:'meta'},`Position shown: the center of the ${r.gen==2?'community':'district'}, not the place of the event.`):null,r.note?el('p',{},'Disputed: '+r.note):null,
+ el('p',{className:'meta'},(r.tl||TY[r.type][0])+' · '+r.status+' · '+r.id.replace('-','\u2011')),
+ r.url?el('p',{style:'margin:0'},'Main source: ',el('a',{href:r.url,target:'_blank',rel:'noopener'},r.org||'open link')):el('p',{className:'meta',style:'margin:0'},'Main source: '+(r.org||'not stated')+'. Link withheld because it names a private person.')].filter(x=>x!=null));
+ c.hidden=false;c.scrollTop=0;
+ if(keep){$('map').scrollIntoView({block:'center'});if(r.x!=null){const W=$('map').clientWidth,H=$('map').clientHeight,k=Math.max(T0.k,3);svg.call(zoom.transform,d3.zoomIdentity.translate(W/2-k*(base.x+r.x*base.k),H*.38-k*(base.y+r.y*base.k)).scale(k))}}}
+function tip(e,r){const t=$('tip'),b=$('map').getBoundingClientRect();t.replaceChildren(el('b',{},r.title),when(r)+' · '+(r.place||''),el('br'),r.tl||TY[r.type][0],r.free?' · place not occupied at the time':'');t.hidden=false;
+ const x=e.clientX-b.left,y=e.clientY-b.top;t.style.left=Math.max(6,Math.min(x+14,b.width-t.offsetWidth-6))+'px';t.style.top=(y+18+t.offsetHeight>b.height?y-t.offsetHeight-12:y+18)+'px'}
+function chips(){
+ const cy=d3.rollup(D.filter(r=>pass(r,'y')),v=>v.length,yr),ct=d3.rollup(D.filter(r=>pass(r,'t')),v=>v.length,r=>r.type);
+ const act=document.activeElement?.id;
+ $('years').replaceChildren(...d3.range(2014,2027).map(y=>el('button',{type:'button',id:'y'+y,ariaPressed:String(!sy.size||sy.has(y)),onclick:()=>{sy.has(y)?sy.delete(y):sy.add(y);draw()}},glyph(2,YC[y]),''+y,el('span',{},''+(cy.get(y)||0)))));
+ $('types').replaceChildren(...TY.map((t,i)=>el('button',{type:'button',id:'t'+i,ariaPressed:String(!st.size||st.has(i)),onclick:()=>{st.has(i)?st.delete(i):st.add(i);draw()}},glyph(i,'#4d4d4d'),t[0],el('span',{},''+(ct.get(i)||0)))));
+ if(/^[yt]\d/.test(act||''))$(act)?.focus();
+}
+function list(){const a=visF.length?vis.concat(visF).sort((x,y)=>d3.ascending(x.date,y.date)):vis;$('list').replaceChildren(...a.slice(0,page).map(r=>el('tr',{},el('td',{},when(r)),el('td',{},where(r)+(r.free?' (not occupied at the time)':'')),el('td',{},el('div',{className:'k'},glyph(r.type,YC[yr(r)]),el('button',{type:'button',onclick:()=>show(r,1)},r.title))),el('td',{},r.status))));$('more').hidden=a.length<=page}
+function draw(){vis=D.filter(r=>pass(r));visF=$('free').checked?F.filter(r=>pass(r)):[];page=50;chips();if(sel&&!vis.includes(sel)&&!visF.includes(sel))show(null);
+ const off=vis.filter(r=>r.x==null).length;$('count').textContent=vis.length?`${(vis.length-off).toLocaleString('en-US')} on the map`+(off?`, ${off} only in the table`:''):'No incident in occupied territory matches these filters';
+ if(visF.length)$('count').textContent+=`, plus ${visF.length} in places not occupied`;
+ if(town&&!sel)show(null);mg.style('display',each()?null:'none');cg.style('display',each()?'none':null);fg.style('display',each()?'none':null);$('k1').style.display=each()?'none':'block';$('k2').style.display=each()?'block':'none';
+ mg.selectAll('path').data(each()?vis.concat(visF).filter(r=>r.x!=null):[],r=>r.id).join('path').attr('class','mk').classed('free',r=>!!r.free).classed('on',r=>r===sel).attr('d',r=>TY[r.type][1]).attr('fill',r=>r.free?'#fff':YC[yr(r)]).style('stroke',r=>r.free&&r!==sel?YC[yr(r)]:null).on('pointermove',(e,r)=>{if(e.pointerType==='mouse')tip(e,r)}).on('pointerleave',()=>$('tip').hidden=true).on('click',(e,r)=>{$('tip').hidden=true;show(r)});
+ spread();place();list()}
+$('ver').onchange=$('free').onchange=$('each').onchange=draw;$('all').onclick=()=>{sy.clear();st.clear();$('ver').value='0';$('each').checked=false;$('free').checked=true;draw()};$('more').onclick=()=>{page+=50;list()};
+$('in').onclick=()=>{const q=proj([35.9,47.1]);T0.k<1.2?svg.call(zoom.transform,d3.zoomIdentity.translate($('map').clientWidth/2-1.8*(base.x+q[0]*base.k),$('map').clientHeight/2-1.8*(base.y+q[1]*base.k)).scale(1.8)):svg.call(zoom.scaleBy,1.7)};$('out').onclick=()=>svg.call(zoom.scaleBy,1/1.7);$('reset').onclick=()=>svg.call(zoom.transform,d3.zoomIdentity);
+svg.call(zoom).on('dblclick.zoom',null);
+Promise.all(['incidents.json','boundaries.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw r.status;return r.json()}))).then(([d,g])=>{
+ d.forEach(r=>{r.dx=r.dy=0});D=d.filter(r=>!r.free);F=d.filter(r=>r.free);G=g;
+ const p=(d,f,s,w)=>ng.append('path').attr('d',d).attr('fill',f).attr('stroke',s||'none').attr('stroke-width',w||0).attr('vector-effect','non-scaling-stroke').attr('stroke-linejoin','round');
+ ng.append('clipPath').attr('id','lc').append('path').attr('d',g.land);
+ p(g.land,'#ecebe7');
+ const u=ng.append('g').attr('clip-path','url(#lc)');
+ g.obl.forEach(o=>u.append('path').attr('d',o.d).attr('fill','#fbfbf9'));
+ const h=ng.append('pattern').attr('id','ht').attr('patternUnits','userSpaceOnUse').attr('width',9).attr('height',9).attr('patternTransform','rotate(45)');h.append('rect').attr('width',1.1).attr('height',9).attr('fill','#a00000').attr('fill-opacity',.5);
+ u.append('path').attr('d',g.lib).attr('fill','#b5dbf5').attr('stroke','#2a86c8').attr('stroke-width',1.3).attr('vector-effect','non-scaling-stroke').attr('stroke-linejoin','round');
+ u.append('image').attr('href','front.webp').attr('x',g.occ.x).attr('y',g.occ.y).attr('width',g.occ.w).attr('height',g.occ.h).attr('preserveAspectRatio','none');
+ u.append('path').attr('d',g.pre).attr('fill','url(#ht)');
+ u.append('path').attr('d',g.lake).attr('fill','#cfdde6').attr('stroke','#8fb0c4').attr('stroke-width',.6).attr('vector-effect','non-scaling-stroke');
+ u.append('path').attr('d',g.riv).attr('fill','none').attr('stroke','#8fb0c4').attr('stroke-width',1).attr('vector-effect','non-scaling-stroke');
+ u.append('path').attr('d',g.road).attr('fill','none').attr('stroke','#b9a58c').attr('stroke-opacity',.6).attr('stroke-width',.7).attr('vector-effect','non-scaling-stroke');
+ p(g.bord,'none','#8a8a8a',1);
+ u.append('path').attr('d',g.inner).attr('fill','none').attr('stroke','#8a8a8a').attr('stroke-width',1).attr('vector-effect','non-scaling-stroke');
+ u.append('path').attr('d',g.outer).attr('fill','none').attr('stroke','#333').attr('stroke-width',1.8).attr('vector-effect','non-scaling-stroke');
+ REF.forEach(r=>{r.p=proj([r[1],r[2]]);[r.X,r.Y]=r.p});const f=fg.selectAll('g').data(REF).join('g');f.append('circle').attr('r',2.6).attr('fill','#1a1a1a').attr('stroke','#fff');f.append('text').attr('class','ref').text(r=>r[0]);
+ rg.selectAll('text').data(REG.map(r=>({n:r[0],p:proj([r[1],r[2]]),w:r[3]}))).join('text').attr('class',r=>'reg'+(r.w?' water':'')).text(r=>r.n);
+ draw();const ro=new ResizeObserver(size);ro.observe($('map'));size();
+}).catch(e=>{console.error(e);$('count').textContent='The incidents could not be loaded. Reload the page to try again.'});
+}
+</script></body></html>
