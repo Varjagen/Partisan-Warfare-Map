@@ -9,7 +9,7 @@ The website is the `docs/` folder: plain HTML, CSS and JavaScript, with no build
 
 ## Data and safety
 
-`incidents.json`, `geo.json`, `meta.json` and the `front` pictures in `docs/` are generated from version 44 of a private incident database. Change the database, not these files.
+`incidents.json`, `geo.json`, `meta.json` and the `front` pictures in `docs/` are generated from version 45 of a private incident database. Change the database, not these files.
 
 Each incident is placed at the center of its town, never at an exact site. Where the sources name no town, the town was left out to protect someone, or its position is not known, the dot is at the center of the district or community. Links that name a private person are left out.
 
