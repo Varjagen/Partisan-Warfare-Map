@@ -9,9 +9,9 @@ The website is the `docs/` folder: plain HTML, CSS and JavaScript, with no build
 
 ## Data and safety
 
-`incidents.json`, `geo.json`, `meta.json` and the `front` pictures in `docs/` are generated from version 40 of a private incident database. Change the database, not these files.
+`incidents.json`, `geo.json`, `meta.json` and the `front` pictures in `docs/` are generated from version 41 of a private incident database. Change the database, not these files.
 
-Armed, sabotage and information incidents since 24 February 2022 are placed at the center of their district, and their descriptions name the district instead of the town. Links that name a private person are left out.
+Armed, sabotage and information incidents since 24 February 2022 are placed at the center of their district, and their descriptions name the district instead of the town, except for main towns such as Melitopol that share their district's name. Links that name a private person are left out.
 
 ## Sources and licenses
 
