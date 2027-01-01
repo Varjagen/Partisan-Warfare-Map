@@ -134,7 +134,7 @@ const pad=()=>narrow()?{top:135,bottom:$('draw').classList.contains('shut')?190:
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fly=(b,z)=>map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:pad(),maxZoom:z||10,duration:calm?0:1000});
 // the opening view keeps the occupied area whole and uses the rest of the width for the country west of it
-const HOME=(()=>{const s=44.3,n=52.2,e=40.4,my=a=>Math.log(Math.tan(Math.PI/4+a*Math.PI/360))*180/Math.PI,p=pad(),h=innerHeight-p.top-p.bottom,w=innerWidth-p.left-p.right;return[Math.max(22,Math.min(30.4,e-w/h*(my(n)-my(s)))),s,e,n]})(),VIEWS={'All':HOME,'Crimea':[32.4,44.3,36.7,46.3],'South':[31.4,45.9,37.3,48],'Donbas':[36.6,46.8,40.3,50.1],'Kharkiv':[35.4,48.9,38.4,50.5],'North, 2022':[29.2,50,35.6,52.4]};
+const HOME=(()=>{const s=43.95,n=52.2,e=40.4,my=a=>Math.log(Math.tan(Math.PI/4+a*Math.PI/360))*180/Math.PI,p=pad(),h=innerHeight-p.top-p.bottom,w=innerWidth-p.left-p.right;return[Math.max(22,Math.min(30.4,e-w/h*(my(n)-my(s)))),s,e,n]})(),VIEWS={'All':HOME,'Crimea':[32.4,44.3,36.7,46.3],'South':[31.4,45.9,37.3,48],'Donbas':[36.6,46.8,40.3,50.1],'Kharkiv':[35.4,48.9,38.4,50.5],'North, 2022':[29.2,50,35.6,52.4]};
 $('go').innerHTML=Object.keys(VIEWS).map(k=>`<button>${k}</button>`).join('');
 $('go').onclick=e=>{const v=VIEWS[e.target.textContent];if(v)fly(v)};
 $('zoom').onclick=e=>{if(e.target.ariaLabel==='Zoom in')map.zoomIn();else if(e.target.ariaLabel)map.zoomOut()};
@@ -153,24 +153,29 @@ const merc=(la,lo)=>[(lo+180)/360*512,(.5-Math.log(Math.tan(Math.PI/4+la*Math.PI
 /* ---------- dots ---------- */
 const cv=$('dots'),g=cv.getContext('2d');
 let towns=[],dots=[],layoutKey=0,layouts=new Map,queued=false,W2=0,H2=0,labels=[],labT=0,hot=null,sel=null;
-const rad=z=>Math.max(narrow()?1.700:2,Math.min(10,(narrow()?2.600:3.300)+(z-5.300)*1.350));
-function layout(z){ // pack dots around their towns at one zoom step, then push overlapping piles apart
+const rad=z=>Math.max(narrow()?1.700:2,Math.min(10,(narrow()?2.300:2.700)+(z-5.300)*(z<7?1.700:1.350)+(z<7?0:.595)));
+// seats of a pile: points of a tight grid, nearest first
+const HEX=(()=>{const a=[];for(let y=-24;y<25;y++)for(let x=-24;x<25;x++){const u=x+(y&1)/2,v=y*.8660254;a.push([u,v,Math.hypot(u,v)])}return a.sort((p,q)=>p[2]-q[2]||Math.atan2(p[1],p[0])-Math.atan2(q[1],q[0])).slice(0,1500)})();
+function layout(z){ // every place is one round pile; piles that would touch move apart as a whole, so they never mix
   const key=z+'|'+layoutKey;if(layouts.has(key))return layouts.get(key);
-  if(layouts.size>12)layouts.clear();
-  const live=timer?dots:dots.filter(d=>d.r.on),step=rad(z)*2+(z<6?.6:1.200),n=live.length,X=new Float64Array(n),Y=new Float64Array(n),HX=new Float64Array(n),HY=new Float64Array(n),seat=new Map;
-  live.forEach((d,i)=>{const k=seat.get(d.w)||0;seat.set(d.w,k+1);const[x,y]=d.w.m,s=2**z,a=k*2.39996,q=step*.56*Math.sqrt(k);HX[i]=x*s;HY[i]=y*s;X[i]=HX[i]+q*Math.cos(a);Y[i]=HY[i]+q*Math.sin(a)});
-  for(let it=0;it<34;it++){const M=new Map,c=step;for(let i=0;i<n;i++){const k=Math.floor(X[i]/c)*4e6+Math.floor(Y[i]/c);(M.get(k)||M.set(k,[]).get(k)).push(i)}
-    const pull=.05*(1-it/34);
-    for(let i=0;i<n;i++){X[i]+=(HX[i]-X[i])*pull;Y[i]+=(HY[i]-Y[i])*pull;const cx=Math.floor(X[i]/c),cy=Math.floor(Y[i]/c);
-      for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const L=M.get((cx+a)*4e6+cy+b);if(L)for(const j of L)if(j>i){let dx=X[j]-X[i],dy=Y[j]-Y[i],q=dx*dx+dy*dy;if(q<step*step){q=Math.sqrt(q)||.01;const m=(step-q)/q*.5;dx=dx*m||.1;dy*=m;X[i]-=dx;Y[i]-=dy;X[j]+=dx;Y[j]+=dy}}}}}
-  const o=new Map;live.forEach((d,i)=>o.set(d,[X[i]-d.w.m[0]*2**z,Y[i]-d.w.m[1]*2**z]));layouts.set(key,o);return o;
+  if(layouts.size>24)layouts.clear();
+  const s=2**z,step=rad(z)*2+(z<6?.6:1.200),gap=z<6?1:2.500,L=[];
+  for(const w of towns){const d=timer?w.d:w.d.filter(d=>d.r.on);if(d.length)L.push({d,hx:w.m[0]*s,hy:w.m[1]*s,x:w.m[0]*s,y:w.m[1]*s,R:(HEX[d.length-1][2]+.5)*step+gap/2,n:d.length})}
+  L.sort((a,b)=>a.x-b.x);const big=Math.max(0,...L.map(a=>a.R));
+  for(let it=0;it<400;it++){const pull=it<150?.06*(1-it/150):0;let hit=false;
+    if(pull)for(const a of L){a.x+=(a.hx-a.x)*pull;a.y+=(a.hy-a.y)*pull}
+    L.sort((a,b)=>a.x-b.x);
+    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length&&L[j].x-L[i].x<L[i].R+big+step;j++){const a=L[i],b=L[j],m=a.R+b.R;let dx=b.x-a.x,dy=b.y-a.y,q=dx*dx+dy*dy;if(q>=m*m-.01)continue;
+      hit=true;q=Math.sqrt(q);if(q<.01){dx=0;dy=q=.01}const k=(m-q)/q,f=b.n/(a.n+b.n);a.x-=dx*k*f;a.y-=dy*k*f;b.x+=dx*k*(1-f);b.y+=dy*k*(1-f)}   // the smaller pile gives way
+    if(!hit&&!pull)break}
+  const o=new Map;for(const a of L)a.d.forEach((d,i)=>o.set(d,[a.x-a.hx+HEX[i][0]*step,a.y-a.hy+HEX[i][1]*step]));layouts.set(key,o);return o;
 }
 const repaint=()=>{if(!queued){queued=true;requestAnimationFrame(draw)}};
 const REST=[0,0];let was=true;
 function size(){const k=Math.min(2,devicePixelRatio||1);W2=innerWidth;H2=innerHeight;cv.width=W2*k;cv.height=H2*k;g.setTransform(k,0,0,k,0,0)}
 function draw(){
   queued=false;if(!towns.length||!map)return;
-  const z=map.getZoom(),z0=Math.max(3,Math.min(12,Math.floor(z))),f=Math.max(0,Math.min(1,z-z0)),A=layout(z0),B=f>.01&&z0<12?layout(z0+1):A,r=rad(z),C=COL(),n=NG();
+  const z=map.getZoom(),z0=map.isZooming()?Math.max(3,Math.min(12,Math.floor(z*4)/4)):z,f=Math.max(0,Math.min(1,(2**(z-z0)-1)/(2**.25-1))),A=layout(z0),B=f>.01&&z0<12?layout(z0+.25):A,r=rad(z),C=COL(),n=NG();
   g.clearRect(0,0,W2,H2);let moving=false;
   for(const w of towns){const p=map.project([w.lo,w.la]);w.x=p.x;w.y=p.y;w.v=p.x>-150&&p.y>-150&&p.x<W2+150&&p.y<H2+150}
   const K=[0,1,2].map(()=>Array.from({length:n},()=>[]));   // filled, hollow, diamond
@@ -202,11 +207,11 @@ function pick(){
   const L0=narrow()?0:356,T0=narrow()?130:20,B0=H2-(narrow()?190:165),free=(x,y)=>x>L0&&x<W2-10&&y>T0&&y<B0;
   // towns: the name sits below or above its pile
   const used=new Set,min=z<5.800?(narrow()?25:12):z<6.600?5:z<7.500?2:1;
-  for(const w of[...towns].sort((a,b)=>b.live-a.live)){if(!w.v||w.live<min||used.has(w.n))continue;let lo=-1e9,hi=1e9,m=0;for(const d of w.d)if(d.vis&&d.a>.5){lo=Math.max(lo,d.y);hi=Math.min(hi,d.y);m++}if(!m)continue;
+  for(const w of[...towns].sort((a,b)=>b.live-a.live)){if(!w.v||w.live<min||used.has(w.n))continue;let lo=-1e9,hi=1e9,m=0,cx=0;for(const d of w.d)if(d.vis&&d.a>.5){lo=Math.max(lo,d.y);hi=Math.min(hi,d.y);cx+=d.x;m++}if(!m)continue;cx/=m;const mid=(lo+hi)/2-w.y;
     const big=w.live>=12,fs=big?12:11,tw=w.n.length*fs*.53;let best=null,bc=1e9;
     const on=w.live>=40&&z<6.600;if(on&&w.n.endsWith(' district'))continue;   // a big pile carries its name on the town itself
-    for(const dy of on?[0,12,-12]:[lo-w.y+r+9,hi-w.y-r-9]){const q=[w.x-tw/2-4,w.y+dy-8,w.x+tw/2+4,w.y+dy+8];if(!free(q[0],w.y+dy)||!free(q[2],w.y+dy)||hit(q))continue;const c=cost(q[0]+6,q[1]+3,q[2]-6,q[3]-3);if(on&&best)continue;if(c<bc){bc=c;best=[dy,q]}}
-    if(!best||bc>(w.live>=40?1e9:big?14:4))continue;taken.push(best[1]);used.add(w.n);labels.push({lo:w.lo,la:w.la,t:w.n,dy:best[0],fs,k:big?'c':'t',w0:w})}
+    for(const dy of on?[mid,mid+12,mid-12]:[lo-w.y+r+9,hi-w.y-r-9]){const q=[cx-tw/2-4,w.y+dy-8,cx+tw/2+4,w.y+dy+8];if(!free(q[0],w.y+dy)||!free(q[2],w.y+dy)||hit(q))continue;const c=cost(q[0]+6,q[1]+3,q[2]-6,q[3]-3);if(on&&best)continue;if(c<bc){bc=c;best=[dy,q]}}
+    if(!best||bc>(w.live>=40?1e9:big?14:4))continue;taken.push(best[1]);used.add(w.n);labels.push({lo:w.lo,la:w.la,t:w.n,dx:cx-w.x,dy:best[0],fs,k:big?'c':'t',w0:w})}
   for(const[n,la,lo]of CITY){if(used.has(n))continue;const p=map.project([lo,la]);const q=[p.x-n.length*3.300,p.y-19,p.x+n.length*3.300,p.y+3];if(!free(p.x,p.y)||hit(q)||cost(...q)>1)continue;taken.push(q);labels.push({lo,la,t:n,dy:-10,fs:11,k:'b',pt:1})}
   if(z<9)for(const[n,la,lo,w]of AREA){const p=map.project([lo,la]),q=[p.x-n.length*3.500-6,p.y-9,p.x+n.length*3.500+6,p.y+9];if(!free(q[0],p.y)||!free(q[2],p.y)||hit(q)||cost(...q)>2)continue;taken.push(q);labels.push({lo,la,t:n,fs:11,k:w?'w':'a'})}
   repaint();
@@ -214,7 +219,7 @@ function pick(){
 const settle=()=>{clearTimeout(labT);labT=setTimeout(()=>{for(const w of towns)w.live=w.d.reduce((s,d)=>s+(d.r.on?1:0),0);pick()},timer?0:300)};
 function text2(){
   g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';
-  for(const l of labels){const p=map.project([l.lo,l.la]),y=p.y+(l.dy||0);
+  for(const l of labels){const p=map.project([l.lo,l.la]),y=p.y+(l.dy||0);p.x+=l.dx||0;
     if(l.pt){g.beginPath();g.arc(p.x,p.y,2.200,0,6.3);g.fillStyle=P.mute;g.fill()}
     g.font=`${l.k==='w'?'italic ':''}${l.k==='c'?600:l.k==='t'?500:400} ${l.fs}px Geist,system-ui,sans-serif`;
     g.lineWidth=l.k==='c'?3.500:3;g.strokeStyle=P.halo;if(l.k!=='w')g.strokeText(l.t,p.x,y);g.fillStyle=l.k==='c'||l.k==='t'?P.ink:P.mute;g.fillText(l.t,p.x,y)}
