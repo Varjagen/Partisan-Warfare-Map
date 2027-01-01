@@ -134,7 +134,7 @@ const pad=()=>narrow()?{top:135,bottom:$('draw').classList.contains('shut')?190:
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fly=(b,z)=>map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:pad(),maxZoom:z||10,duration:calm?0:1000});
 // the opening view keeps the occupied area whole and uses the rest of the width for the country west of it
-const HOME=(()=>{const s=44.3,n=52.2,e=40.4,my=a=>Math.log(Math.tan(Math.PI/4+a*Math.PI/360))*180/Math.PI,p=pad(),h=innerHeight-p.top-p.bottom,w=innerWidth-p.left-p.right;return[Math.max(22,Math.min(30.4,e-w/h*(my(n)-my(s)))),s,e,n]})(),VIEWS={'All':HOME,'Crimea':[32.4,44.3,36.7,46.3],'South':[31.4,45.9,37.3,48],'Donbas':[36.6,46.8,40.3,50.1],'Kharkiv':[35.4,48.9,38.4,50.5],'North, 2022':[29.2,50,35.6,52.4]};
+const HOME=(()=>{const s=44.1,n=52.2,e=40.4,my=a=>Math.log(Math.tan(Math.PI/4+a*Math.PI/360))*180/Math.PI,p=pad(),h=innerHeight-p.top-p.bottom,w=innerWidth-p.left-p.right;return[Math.max(22,Math.min(30.4,e-w/h*(my(n)-my(s)))),s,e,n]})(),VIEWS={'All':HOME,'Crimea':[32.4,44.3,36.7,46.3],'South':[31.4,45.9,37.3,48],'Donbas':[36.6,46.8,40.3,50.1],'Kharkiv':[35.4,48.9,38.4,50.5],'North, 2022':[29.2,50,35.6,52.4]};
 $('go').innerHTML=Object.keys(VIEWS).map(k=>`<button>${k}</button>`).join('');
 $('go').onclick=e=>{const v=VIEWS[e.target.textContent];if(v)fly(v)};
 $('zoom').onclick=e=>{if(e.target.ariaLabel==='Zoom in')map.zoomIn();else if(e.target.ariaLabel)map.zoomOut()};
@@ -154,23 +154,30 @@ const merc=(la,lo)=>[(lo+180)/360*512,(.5-Math.log(Math.tan(Math.PI/4+la*Math.PI
 const cv=$('dots'),g=cv.getContext('2d');
 let towns=[],dots=[],layoutKey=0,layouts=new Map,queued=false,W2=0,H2=0,labels=[],labT=0,hot=null,sel=null;
 const rad=z=>Math.max(narrow()?1.700:2,Math.min(10,(narrow()?2.600:3.300)+(z-5.300)*1.350));
-function layout(z){ // pack dots around their towns at one zoom step, then push overlapping piles apart
+const SOFT=.8;   // how far close piles lean apart: 0 mixes them, 1 parts them
+function layout(z){ // every dot finds its own free spot near its place; close piles first lean away from each other
   const key=z+'|'+layoutKey;if(layouts.has(key))return layouts.get(key);
-  if(layouts.size>12)layouts.clear();
-  const live=timer?dots:dots.filter(d=>d.r.on),step=rad(z)*2+(z<6?.6:1.200),n=live.length,X=new Float64Array(n),Y=new Float64Array(n),HX=new Float64Array(n),HY=new Float64Array(n),seat=new Map;
-  live.forEach((d,i)=>{const k=seat.get(d.w)||0;seat.set(d.w,k+1);const[x,y]=d.w.m,s=2**z,a=k*2.39996,q=step*.56*Math.sqrt(k);HX[i]=x*s;HY[i]=y*s;X[i]=HX[i]+q*Math.cos(a);Y[i]=HY[i]+q*Math.sin(a)});
-  for(let it=0;it<34;it++){const M=new Map,c=step;for(let i=0;i<n;i++){const k=Math.floor(X[i]/c)*4e6+Math.floor(Y[i]/c);(M.get(k)||M.set(k,[]).get(k)).push(i)}
-    const pull=.05*(1-it/34);
-    for(let i=0;i<n;i++){X[i]+=(HX[i]-X[i])*pull;Y[i]+=(HY[i]-Y[i])*pull;const cx=Math.floor(X[i]/c),cy=Math.floor(Y[i]/c);
-      for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const L=M.get((cx+a)*4e6+cy+b);if(L)for(const j of L)if(j>i){let dx=X[j]-X[i],dy=Y[j]-Y[i],q=dx*dx+dy*dy;if(q<step*step){q=Math.sqrt(q)||.01;const m=(step-q)/q*.5;dx=dx*m||.1;dy*=m;X[i]-=dx;Y[i]-=dy;X[j]+=dx;Y[j]+=dy}}}}}
-  const o=new Map;live.forEach((d,i)=>o.set(d,[X[i]-d.w.m[0]*2**z,Y[i]-d.w.m[1]*2**z]));layouts.set(key,o);return o;
+  if(layouts.size>24)layouts.clear();
+  const live=timer?dots:dots.filter(d=>d.r.on),step=rad(z)*2+(z<6?.6:1.200),n=live.length,s=2**z,X=new Float64Array(n),Y=new Float64Array(n),HX=new Float64Array(n),HY=new Float64Array(n),pile=new Map;
+  for(const d of live){const p=pile.get(d.w);if(p)p.n++;else pile.set(d.w,{x:d.w.m[0]*s,y:d.w.m[1]*s,hx:d.w.m[0]*s,hy:d.w.m[1]*s,n:1,k:0})}
+  const L=[...pile.values()];for(const p of L)p.R=step*.56*Math.sqrt(p.n)*SOFT;
+  if(SOFT)for(let it=0;it<60;it++){const pull=.08*(1-it/60);
+    for(let i=0;i<L.length;i++){const a=L[i];a.x+=(a.hx-a.x)*pull;a.y+=(a.hy-a.y)*pull;for(let j=0;j<i;j++){const b=L[j],m=a.R+b.R;let dx=b.x-a.x,dy=b.y-a.y;if(dx>m||dx<-m||dy>m||dy<-m)continue;let q=Math.hypot(dx,dy);if(q>=m)continue;if(q<.01){dx=.01;dy=0;q=.01}const k=(m-q)/q*.5,f=b.n/(a.n+b.n);a.x-=dx*k*f;a.y-=dy*k*f;b.x+=dx*k*(1-f);b.y+=dy*k*(1-f)}}}
+  live.forEach((d,i)=>{const p=pile.get(d.w),k=p.k++,a=k*2.39996,q=step*.56*Math.sqrt(k);HX[i]=p.x;HY[i]=p.y;X[i]=p.x+q*Math.cos(a);Y[i]=p.y+q*Math.sin(a)});
+  const H=16384,head=new Int32Array(H),next=new Int32Array(n),T=160,cell=(x,y)=>(Math.imul(x,73856093)^Math.imul(y,19349663))&(H-1);
+  for(let it=0;it<T;it++){const pull=it<60?.03*(1-it/60):0;let hit=0;head.fill(-1);
+    for(let i=0;i<n;i++){X[i]+=(HX[i]-X[i])*pull;Y[i]+=(HY[i]-Y[i])*pull;const h=cell(Math.floor(X[i]/step),Math.floor(Y[i]/step));next[i]=head[h];head[h]=i}
+    for(let i=0;i<n;i++){const cx=Math.floor(X[i]/step),cy=Math.floor(Y[i]/step);
+      for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let j=head[cell(cx+a,cy+b)];j>=0;j=next[j])if(j>i){let dx=X[j]-X[i],dy=Y[j]-Y[i],q=dx*dx+dy*dy;if(q<step*step){q=Math.sqrt(q)||.01;if(q<step*.97)hit++;const m=(step-q)/q*.5;dx=dx*m||.1;dy*=m;X[i]-=dx;Y[i]-=dy;X[j]+=dx;Y[j]+=dy}}}
+    if(!hit&&!pull)break}
+  const o=new Map;live.forEach((d,i)=>o.set(d,[X[i]-d.w.m[0]*s,Y[i]-d.w.m[1]*s]));layouts.set(key,o);return o;
 }
 const repaint=()=>{if(!queued){queued=true;requestAnimationFrame(draw)}};
 const REST=[0,0];let was=true;
 function size(){const k=Math.min(2,devicePixelRatio||1);W2=innerWidth;H2=innerHeight;cv.width=W2*k;cv.height=H2*k;g.setTransform(k,0,0,k,0,0)}
 function draw(){
   queued=false;if(!towns.length||!map)return;
-  const z=map.getZoom(),z0=Math.max(3,Math.min(12,Math.floor(z))),f=Math.max(0,Math.min(1,z-z0)),A=layout(z0),B=f>.01&&z0<12?layout(z0+1):A,r=rad(z),C=COL(),n=NG();
+  const z=map.getZoom(),z0=map.isZooming()?Math.max(3,Math.min(12,Math.floor(z*4)/4)):z,f=Math.max(0,Math.min(1,(2**(z-z0)-1)/(2**.25-1))),A=layout(z0),B=f>.01&&z0<12?layout(z0+.25):A,r=rad(z),C=COL(),n=NG();
   g.clearRect(0,0,W2,H2);let moving=false;
   for(const w of towns){const p=map.project([w.lo,w.la]);w.x=p.x;w.y=p.y;w.v=p.x>-150&&p.y>-150&&p.x<W2+150&&p.y<H2+150}
   const K=[0,1,2].map(()=>Array.from({length:n},()=>[]));   // filled, hollow, diamond
