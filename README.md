@@ -11,7 +11,7 @@ The website is the `docs/` folder: plain HTML, CSS and JavaScript, with no build
 
 `incidents.json`, `geo.json`, `meta.json` and the `front` pictures in `docs/` are generated from version 41 of a private incident database. Change the database, not these files.
 
-Armed, sabotage and information incidents since 24 February 2022 that happened in a smaller town or village are placed at the center of their district, and their descriptions name only the district. If the description names a main town such as Melitopol, the dot is at that town. Links that name a private person are left out.
+Each incident is placed at the center of its town, never at an exact site. Where the sources name no town, the town was left out to protect someone, or its position is not known, the dot is at the center of the district or community. Links that name a private person are left out.
 
 ## Sources and licenses
 
