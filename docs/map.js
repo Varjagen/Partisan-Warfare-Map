@@ -164,7 +164,7 @@ function layout(z){ // every dot finds its own free spot near its place; close p
   if(SOFT)for(let it=0;it<60;it++){const pull=.08*(1-it/60);
     for(let i=0;i<L.length;i++){const a=L[i];a.x+=(a.hx-a.x)*pull;a.y+=(a.hy-a.y)*pull;for(let j=0;j<i;j++){const b=L[j],m=a.R+b.R;let dx=b.x-a.x,dy=b.y-a.y;if(dx>m||dx<-m||dy>m||dy<-m)continue;let q=Math.hypot(dx,dy);if(q>=m)continue;if(q<.01){dx=.01;dy=0;q=.01}const k=(m-q)/q*.5,f=b.n/(a.n+b.n);a.x-=dx*k*f;a.y-=dy*k*f;b.x+=dx*k*(1-f);b.y+=dy*k*(1-f)}}}
   live.forEach((d,i)=>{const p=pile.get(d.w),k=p.k++,a=k*2.39996,q=step*.56*Math.sqrt(k);HX[i]=p.x;HY[i]=p.y;X[i]=p.x+q*Math.cos(a);Y[i]=p.y+q*Math.sin(a)});
-  const H=16384,head=new Int32Array(H),next=new Int32Array(n),T=160,cell=(x,y)=>(Math.imul(x,73856093)^Math.imul(y,19349663))&(H-1);
+  const H=16384,head=new Int32Array(H),next=new Int32Array(n),T=240,cell=(x,y)=>(Math.imul(x,73856093)^Math.imul(y,19349663))&(H-1);
   for(let it=0;it<T;it++){const pull=it<60?.03*(1-it/60):0;let hit=0;head.fill(-1);
     for(let i=0;i<n;i++){X[i]+=(HX[i]-X[i])*pull;Y[i]+=(HY[i]-Y[i])*pull;const h=cell(Math.floor(X[i]/step),Math.floor(Y[i]/step));next[i]=head[h];head[h]=i}
     for(let i=0;i<n;i++){const cx=Math.floor(X[i]/step),cy=Math.floor(Y[i]/step);
