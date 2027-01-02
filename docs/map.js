@@ -135,8 +135,10 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fly=(b,z)=>map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:pad(),maxZoom:z||10,duration:calm?0:1000});
 // the opening view keeps the occupied area whole and uses the rest of the width for the country west of it
 const HOME=(()=>{const s=44.1,n=52.2,e=40.4,my=a=>Math.log(Math.tan(Math.PI/4+a*Math.PI/360))*180/Math.PI,p=pad(),h=innerHeight-p.top-p.bottom,w=innerWidth-p.left-p.right;return[Math.max(22,Math.min(30.4,e-w/h*(my(n)-my(s)))),s,e,n]})(),VIEWS={'All':HOME,'Crimea':[32.4,44.3,36.7,46.3],'South':[31.4,45.9,37.3,48],'Donbas':[36.6,46.8,40.3,50.1],'Kharkiv':[35.4,48.9,38.4,50.5],'North, 2022':[29.2,50,35.6,52.4]};
-$('go').innerHTML=Object.keys(VIEWS).map(k=>`<button>${k}</button>`).join('');
-$('go').onclick=e=>{const v=VIEWS[e.target.textContent];if(v)fly(v)};
+$('gos').innerHTML=Object.keys(VIEWS).map(k=>`<button>${k}</button>`).join('');
+$('gos').onclick=e=>{const v=VIEWS[e.target.textContent];if(v)fly(v)};
+{const f=$('fold'),set=(shut,save)=>{$('go').classList.toggle('shut',shut);f.setAttribute('aria-expanded',!shut);f.ariaLabel=f.title=(shut?'Show':'Hide')+' the regions';if(save)try{localStorage.regions=shut?'shut':'open'}catch{}};
+ f.onclick=()=>set(!$('go').classList.contains('shut'),true);let s;try{s=localStorage.regions}catch{}if(s==='shut')set(true)}
 $('zoom').onclick=e=>{if(e.target.ariaLabel==='Zoom in')map.zoomIn();else if(e.target.ariaLabel)map.zoomOut()};
 function hatch(c){const v=document.createElement('canvas');v.width=v.height=16;const g=v.getContext('2d');g.strokeStyle=c;g.lineWidth=2;for(const o of[-16,0,16]){g.beginPath();g.moveTo(o,16);g.lineTo(o+16,0);g.stroke()}return g.getImageData(0,0,16,16)}
 function paint(){const p=P;if(!map?.getLayer('land'))return;
