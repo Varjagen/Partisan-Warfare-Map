@@ -5,11 +5,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // evidence groups, strongest first
 const STR=[
  {n:'Confirmed or strong evidence',st:['Confirmed','Strongly corroborated']},
- {n:'Plausible',st:['Plausible']},
+ {n:'Credible claim',st:['Credible claim']},
  {n:'Claim with photo or video',st:['Claim with photo or video']},
  {n:'Unverified claim',st:['Unverified claim','Discredited']},
  {n:'Disputed',st:['Disputed']}];
-const SAY={'Confirmed':'Strong evidence shows that this happened.','Strongly corroborated':'Several sources support that this happened.','Plausible':'The report is credible, but it has not been confirmed.','Claim with photo or video':'The group or source showed a picture, but the claim has not been confirmed.','Unverified claim':'Only a claim. Nothing found so far backs it up.','Disputed':'Sources disagree about what happened or whether it was resistance.','Discredited':'Shown to be wrong.'};
+const SAY={'Confirmed':'Strong evidence shows that this happened.','Strongly corroborated':'Several sources support that this happened.','Credible claim':'The report is credible, but it has not been confirmed.','Claim with photo or video':'The group or source showed a picture, but the claim has not been confirmed.','Unverified claim':'Only a claim. Nothing found so far backs it up.','Disputed':'Sources disagree about what happened or whether it was resistance.','Discredited':'Shown to be wrong.'};
 const PER=[['2014 to 2021',2014,2021],['2022',2022,2022],['2023',2023,2023],['2024',2024,2024],['2025',2025,2025],['2026 on',2026,9999]];
 const PAL={light:{s:['#8c0a1c','#e8433c','#f2a024','#8a929b','#2f78d6'],p:['#4a3aa7','#0b7a43','#e0b400','#f07f00','#7a2f0b','#e85fb0'],t:['#8c0a1c', '#e8433c', '#f07f00', '#e0b400', '#1f4fb0', '#4fa8e8', '#8a929b', '#a0601c', '#0b7a43', '#6cc08b', '#e85fb0', '#7d4bd0'],sea:'#dfe5ea',land:'#f1f2f2',ua:'#fbfbfa',edge:'#8d969f',reg:'#b9c0c7',riv:'#b7c8d6',road:'#d9d2c6',ink:'#15181c',mute:'#59616a',halo:'#ffffffe6',gap:'#ffffff',hill:.16,occ:'#d3222f',lib:'#2f78d6'},
  dark:{s:['#ff3347','#ff8f7a','#f7bd4f','#8f98a2','#5fa3ff'],p:['#9385ec','#3fb57c','#ffd92e','#ff9a3d','#c4744c','#f59ad0'],t:['#ff3347', '#ff8f7a', '#ff9a3d', '#ffd92e', '#4d86ff', '#8fd0ff', '#8f98a2', '#c08a55', '#2fa86a', '#a5e6bd', '#f59ad0', '#a98aff'],sea:'#0f1114',land:'#1c1f23',ua:'#25292e',edge:'#6c757e',reg:'#454c54',riv:'#2f3d4a',road:'#3b3a36',ink:'#f2f3f4',mute:'#a9b0b8',halo:'#15181ce0',gap:'#1a1d21',hill:.42,occ:'#ff3347',lib:'#5fa3ff'}};
