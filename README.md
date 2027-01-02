@@ -2,6 +2,8 @@
 
 Interactive map of reported resistance incidents in Russian-occupied Ukraine, February 2014 to December 2026. It shows what was reported and could be found, not how much resistance took place. Each incident has an evidence level, and many are unverified claims.
 
+Naut Engelsma is the primary researcher behind the dataset.
+
 The website is the `docs/` folder: plain HTML, CSS and JavaScript, with no build step, no tracking and no outside services.
 
 - To host it: Settings, Pages, "Deploy from a branch", branch `main`, folder `/docs`.
@@ -21,4 +23,4 @@ Each incident is placed at the center of its town, never at an exact site. Where
 - Coastlines, rivers, roads, relief and neighboring borders: Natural Earth, public domain.
 - Map library: MapLibre GL JS (BSD-3-Clause, `docs/maplibre-LICENSE.txt`). Typeface: Geist (SIL Open Font License, `docs/fonts/LICENSE.txt`).
 
-The design follows the [Russia-linked incident map](https://github.com/Varjagen/hybrid-warfare-map). Modelled on Institute for the Study of War maps. Not made by, reviewed by or affiliated with ISW.
+The design follows the [Russia-linked incident map](https://github.com/Varjagen/hybrid-warfare-map).
